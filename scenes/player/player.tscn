@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/player/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://components/hitbox.gd" id="2_hitbox"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 8.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_blade"]
+size = Vector2(28, 14)
+
+[node name="Player" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 5
+motion_mode = 1
+script = ExtResource("1_player")
+
+[node name="Body" type="Polygon2D" parent="."]
+color = Color(0.36, 0.91, 0.9, 1)
+polygon = PackedVector2Array(0, -10, 8, -2, 6, 9, -6, 9, -8, -2)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="Shoulder" type="Node2D" parent="."]
+
+[node name="Pointer" type="Polygon2D" parent="Shoulder"]
+color = Color(0.36, 0.91, 0.9, 0.7)
+polygon = PackedVector2Array(15, -3, 20, 0, 15, 3)
+
+[node name="Blade" type="Node2D" parent="Shoulder"]
+visible = false
+
+[node name="Sprite" type="Polygon2D" parent="Shoulder/Blade"]
+color = Color(0.88, 1, 1, 1)
+polygon = PackedVector2Array(8, -2, 30, -1.5, 35, 0, 30, 1.5, 8, 2)
+
+[node name="Hitbox" type="Area2D" parent="Shoulder/Blade"]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("2_hitbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Shoulder/Blade/Hitbox"]
+position = Vector2(22, 0)
+shape = SubResource("RectangleShape2D_blade")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0

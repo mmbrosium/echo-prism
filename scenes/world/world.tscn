@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/world/world.gd" id="1_world"]
+[ext_resource type="Script" path="res://scenes/world/arena.gd" id="2_arena"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/training_dummy.tscn" id="4_dummy"]
+
+[node name="World" type="Node2D"]
+script = ExtResource("1_world")
+
+[node name="Arena" type="StaticBody2D" parent="."]
+z_index = -10
+collision_mask = 0
+script = ExtResource("2_arena")
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Dummy1" parent="Enemies" instance=ExtResource("4_dummy")]
+position = Vector2(-140, -60)
+
+[node name="Dummy2" parent="Enemies" instance=ExtResource("4_dummy")]
+position = Vector2(0, -110)
+
+[node name="Dummy3" parent="Enemies" instance=ExtResource("4_dummy")]
+position = Vector2(140, -60)
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+position = Vector2(0, 100)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Controls" type="Label" parent="HUD"]
+modulate = Color(1, 1, 1, 0.55)
+offset_left = 8.0
+offset_top = 6.0
+offset_right = 400.0
+offset_bottom = 22.0
+theme_override_font_sizes/font_size = 10
+text = "WASD mover · Shift dash · Botão esq. tiro · Botão dir. espada · R recomeçar"

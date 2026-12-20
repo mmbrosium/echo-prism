@@ -1,0 +1,5 @@
+# Cache do editor da Godot (é recriado sozinho)
+.godot/
+# Exportações
+/build/
+*.tmp
