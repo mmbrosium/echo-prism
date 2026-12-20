@@ -24,7 +24,9 @@ sandbox** (arena): enfrentar inimigos, dar upgrade no personagem, ficar forte.
 - **Vertical slice / incremental:** fatia fininha jogável e vai engordando.
 - **Mira no mouse** (twin-stick). Controle de gamepad/toque vem com o mobile.
 - **Arte por último.** Placeholders em `Polygon2D` (formas coloridas, fundo escuro). Quando
-  chegar a hora, começar minimalista.
+  chegar a hora, começar minimalista. Arte feita com apoio do **Gemini** (concept/base) e
+  limpa/animada à mão — regras em **[`docs/arte.md`](docs/arte.md)** (resolução, paleta de
+  26 cores em `ferramentas/paleta.py`, animações, modelo de prompt).
 - **Combos estilo Tekken** (X, XX, Xs, XD...): existe um design doc do criador (ainda não
   está no repo — trazer pra `docs/combos.md`). Vai virar uma **máquina de estados** do player.
 - Código (nomes de variáveis/funções/nós) em **inglês**; comentários, textos do jogo,
@@ -46,6 +48,8 @@ scenes/
   bullet/              bala = Hitbox que anda; some ao acertar, na parede ou em 2 s
   enemies/training_dummy.*  saco de pancada: pisca, é empurrado, volta, morre e renasce
 testes/test_combat.gd  teste automático sem janela
+docs/                  arte.md (guia de arte), paleta.png  (.gdignore: a Godot ignora)
+ferramentas/           scripts Python fora do jogo (paleta.py = paleta oficial)
 ```
 
 ### Como o dano funciona (signals)
@@ -94,6 +98,8 @@ segurar = rajada), `melee` (botão dir.), `restart` (R).
   salvando `root.get_texture().get_image()`.
 
 ## Próximos passos
+0. Arte (em paralelo, só concept): seguir `docs/arte.md`; quando chegar a 1ª arte, fazer o
+   script de limpeza (grade + paleta) em `ferramentas/`.
 1. **Game feel** do golpe: hit-stop (congelar ~50 ms ao acertar), tremida de câmera, partícula.
 2. **Inimigo que reage:** persegue o player e bate (usa `ataque_inimigo`); player ganha
    Health + Hurtbox + invencibilidade curta (i-frames) e no dash.

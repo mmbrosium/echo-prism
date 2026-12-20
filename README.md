@@ -19,5 +19,9 @@ corpo a corpo + à distância. Em desenvolvimento — tudo ainda é placeholder.
 
 Teste automático: `godot --headless --path . -s res://testes/test_combat.gd`
 
+## Arte
+Por enquanto, formas geométricas provisórias. A arte final terá participação de IA
+generativa (concept e base), com limpeza e animação à mão — ver [docs/arte.md](docs/arte.md).
+
 ## Licença
 Código sob [MIT](LICENSE).
