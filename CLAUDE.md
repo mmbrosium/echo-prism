@@ -49,7 +49,8 @@ scenes/
   enemies/training_dummy.*  saco de pancada: pisca, é empurrado, volta, morre e renasce
 testes/test_combat.gd  teste automático sem janela
 docs/                  arte.md (guia de arte), paleta.png  (.gdignore: a Godot ignora)
-ferramentas/           scripts Python fora do jogo (paleta.py = paleta oficial)
+ferramentas/           scripts Python fora do jogo (paleta.py = paleta oficial;
+                       video_para_sprites.py = vídeo do Veo → folha de sprites na paleta)
 ```
 
 ### Como o dano funciona (signals)
@@ -98,8 +99,10 @@ segurar = rajada), `melee` (botão dir.), `restart` (R).
   salvando `root.get_texture().get_image()`.
 
 ## Próximos passos
-0. Arte (em paralelo, só concept): seguir `docs/arte.md`; quando chegar a 1ª arte, fazer o
-   script de limpeza (grade + paleta) em `ferramentas/`.
+0. Arte (em paralelo): concept no Gemini → vídeo curto no Veo → `video_para_sprites.py` →
+   retoque à mão. Regras e prompts em `docs/arte.md` (estudar HLD/Katana Zero sim, copiar não).
+   Ideia de chefe 1: rápido e agressivo logo de cara (padrão inspirado no 1º chefe de HLD,
+   com visual nosso) — descrever em `docs/chefe-1.md`.
 1. **Game feel** do golpe: hit-stop (congelar ~50 ms ao acertar), tremida de câmera, partícula.
 2. **Inimigo que reage:** persegue o player e bate (usa `ataque_inimigo`); player ganha
    Health + Hurtbox + invencibilidade curta (i-frames) e no dash.

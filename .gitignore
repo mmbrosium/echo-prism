@@ -3,3 +3,7 @@
 # Exportações
 /build/
 *.tmp
+# Prévias do video_para_sprites.py (só pra olhar)
+*_previa.png
+*_previa.gif
+*_contato.png

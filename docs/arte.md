@@ -10,8 +10,20 @@ sozinho. Quando uma regra mudar, mude aqui primeiro.
 ## 1. A vibe em uma frase
 Pixel art de baixa resolução, **cores neon e saturadas sobre um mundo escuro e quieto**,
 silhuetas simples que se leem num relance, ruínas de uma tecnologia antiga.
-Referência de *sensação*: Hyper Light Drifter. **Não copiamos** personagens, formas, cenários
-nem paleta de jogo nenhum, e nunca mandamos print de outro jogo como referência pra IA.
+Referências de *sensação*: **Hyper Light Drifter** (mundo, cores, combate com dash) e
+**Katana Zero** (golpes instantâneos, impacto, ritmo). **Não copiamos** personagens, formas,
+cenários nem paleta de jogo nenhum, e nunca mandamos print de outro jogo como referência pra IA.
+
+### Estudar sim, copiar não
+- **Pode:** assistir em câmera lenta, abrir folhas de sprites (ex.: The Spriters Resource) e
+  **anotar** quantos quadros tem um golpe, quanto dura a preparação, que pose vende o impacto,
+  como o rastro é desenhado. Também pode se inspirar em **padrões de ataque** de chefes —
+  padrão é design de jogo, não arte.
+- **Não pode:** colar, recolorir, decalcar ou "editar por cima" de sprite de outro jogo. Isso
+  vale mesmo que fique diferente no fim: o repo é público e é portfólio.
+- **Base liberada pra decalcar:** pacotes com licença **CC0** (Kenney, OpenGameArt, itch.io —
+  confira a licença de cada um), vídeo gravado por você (rotoscopia) e vídeo gerado por IA a
+  partir de **descrição** nossa (seção 6).
 
 ## 2. Resolução
 | Item | Tamanho |
@@ -81,16 +93,30 @@ referência, a animação é curta e "estalada".
 
 Velocidade padrão: 10–12 quadros por segundo (o `slash` mais rápido, ~20).
 
+### Os 4 pilares de um golpe que "pesa"
+O segredo de HLD e Katana Zero não é ter muitos quadros:
+1. **Preparação:** 1 quadro segurado um instante antes do golpe — avisa o que vem
+   (e, nos inimigos, é o aviso que deixa o player desviar).
+2. **Golpe instantâneo:** a lâmina já aparece no fim do movimento, com um **rastro (smear)**
+   em arco desenhando o corte. O rastro é o quadro mais importante da animação.
+3. **Impacto:** o jogo faz (hit-stop de ~50 ms, tremida de tela, faísca em ouro).
+4. **Recuperação:** a pose segura um pouco antes de voltar ao `idle`.
+
+Um corte de 4 quadros com bom rastro parece mais forte que um de 12 sem rastro.
+
 ## 6. Fluxo de trabalho com IA (Gemini)
 1. **Concept:** gerar ideias do personagem/inimigo/cenário. Pode ser grande e "falso pixel".
    Salvar em `assets/concept/` (não é usado no jogo, é só referência).
 2. **Escolher uma versão** e fazer a *folha de referência* dela (frente, costas, lado),
    ainda pela IA.
-3. **Limpeza** (vamos automatizar com um script em `ferramentas/`):
-   reduzir pro tamanho do quadro (seção 2) → prender na paleta (seção 3) →
-   apagar fundo → retoque à mão no Aseprite ou LibreSprite (grátis).
-4. **Animação à mão** em cima do quadro limpo. A IA não mantém consistência entre quadros;
-   não vale a pena gerar quadro por quadro.
+3. **Animação por vídeo:** pedir ao Gemini (Veo) um **vídeo curto** do personagem fazendo
+   UM movimento (modelo abaixo). O vídeo não vira sprite direto: ele é a base, como uma
+   rotoscopia.
+4. **Vídeo → sprites:** `ferramentas/video_para_sprites.py` tira os quadros, apaga o fundo,
+   corta todos igual, reduz pra 32 px e prende na paleta (seção "Script" abaixo).
+5. **Retoque à mão** no Aseprite ou LibreSprite (grátis): limpar pixels soltos, reforçar a
+   silhueta, desenhar o rastro do golpe. Não gere quadro por quadro como imagem separada —
+   a IA não mantém o personagem igual entre imagens; no vídeo ela mantém bem melhor.
 5. Sprite final em `assets/sprites/<entidade>/<animacao>.png` (folha horizontal, um quadro
    do lado do outro, sem espaço entre eles). Ex.: `assets/sprites/player/run_side.png`.
 
@@ -109,6 +135,50 @@ Plain flat background in #0d0b14. Show <front, back and side views / one pose>.
 
 Exemplo de `<descrição>`: *"a small hooded wanderer with a flowing short cape and a light
 blade, mysterious, no visible face except a single glowing visor dot"*.
+
+### Modelo de prompt pra VÍDEO (Veo)
+Anexe a imagem de referência do personagem (a folha limpa do passo 2) e a paleta:
+
+```
+Short animation clip, 2D game character from the attached reference image,
+top-down 3/4 view, SIDE view facing right, full body always visible.
+The character performs ONE <horizontal sword slash / dash forward / idle breathing>:
+short anticipation pose, then a very fast strike, then a brief recovery pose.
+STATIC camera, no zoom, no camera movement, no cuts.
+Character stays in the center of the frame.
+Plain flat solid background in #0d0b14, no shadows on the background, no particles.
+Clean flat colors from the attached palette, sharp edges, no motion blur.
+<4-6> seconds, no music.
+```
+
+Regras que fazem o script funcionar: **câmera parada, fundo liso, um movimento por vídeo,
+personagem inteiro no quadro.** Uma direção por vídeo (lado; depois frente; depois costas).
+O custo do vídeo depende da **duração**, não do estilo: pixel art não sai mais barato.
+Peça clipes curtos e gere de novo só o que não prestar.
+
+### Script `video_para_sprites.py`
+Precisa de Python 3 com `numpy` e `pillow` (`pip install numpy pillow`) e do `ffmpeg`.
+
+```bash
+# 1. folha de contato numerada com todos os quadros do trecho (pra escolher)
+python3 ferramentas/video_para_sprites.py golpe.mp4 --nome player/slash_side --listar
+# 2a. pegar N quadros espaçados por igual num trecho
+python3 ferramentas/video_para_sprites.py golpe.mp4 --nome player/slash_side --inicio 1.0 --fim 1.8 --quadros 4
+# 2b. ou escolher a dedo pelos números da folha de contato
+python3 ferramentas/video_para_sprites.py golpe.mp4 --nome player/slash_side --escolher 3,8,10,15
+```
+
+Sai em `assets/sprites/player/slash_side.png` (a folha que vai pro jogo) e
+`slash_side_previa.png` / `.gif` (ampliadas, só pra olhar — não vão pro git).
+Se o fundo não sumir direito, mexa em `--tolerancia` (padrão 40); se cortar o personagem,
+aumente `--margem`. Pra golpes, escolha a dedo: **preparação, rastro, rastro, recuperação**.
+
+### Som
+O Veo gera áudio, mas misturado com o ambiente e sem controle de onde começa — ruim pra
+efeito de jogo, que precisa ser curto, limpo e começar no quadro exato. Pra efeitos:
+- **jsfxr / ChipTone** (grátis, no navegador): gera sons 8-bit de golpe, tiro, dash, acerto;
+- **Kenney** e **freesound.org** (filtrar por **CC0**);
+- o áudio do Veo pode servir de **ideia** ou de ambiente/trilha, não de efeito.
 
 **Não usar** nos prompts: nome de jogo, de estúdio ou de artista ("in the style of ...").
 
