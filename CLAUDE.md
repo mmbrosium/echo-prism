@@ -27,6 +27,12 @@ sandbox** (arena): enfrentar inimigos, dar upgrade no personagem, ficar forte.
   chegar a hora, começar minimalista. Arte feita com apoio do **Gemini** (concept/base) e
   limpa/animada à mão — regras em **[`docs/arte.md`](docs/arte.md)** (resolução, paleta de
   26 cores em `ferramentas/paleta.py`, animações, modelo de prompt).
+- **Mundo (esboço):** templo afundado, culto mascarado que serve a algo que dorme; o player
+  é quem se recusou a dormir e carrega um prisma. Tom inspirado numa banda de metal
+  mascarada — **só temas**; nome da banda, membros, músicas, letras, logo e máscaras NUNCA
+  entram no repo nem nos prompts (o repo é público). Detalhes em
+  **[`docs/conceitos.md`](docs/conceitos.md)**: personagens, arenas, chefe 1 (o Arauto),
+  calmaria → breakdown, descida de 115 andares com oferendas (upgrades com custo).
 - **Combos estilo Tekken** (X, XX, Xs, XD...): existe um design doc do criador (ainda não
   está no repo — trazer pra `docs/combos.md`). Vai virar uma **máquina de estados** do player.
 - Código (nomes de variáveis/funções/nós) em **inglês**; comentários, textos do jogo,
@@ -52,7 +58,8 @@ scenes/
   bullet/              bala = Hitbox que anda; some ao acertar, na parede ou em 2 s
   enemies/training_dummy.*  saco de pancada: pisca, é empurrado, volta, morre e renasce
 testes/test_combat.gd  teste automático sem janela
-docs/                  arte.md (guia de arte), paleta.png  (.gdignore: a Godot ignora)
+docs/                  arte.md (guia de arte), conceitos.md (mundo/personagens/arenas/
+                       progressão + prompts), paleta.png  (.gdignore: a Godot ignora)
 ferramentas/           scripts Python fora do jogo (paleta.py = paleta oficial;
                        video_para_sprites.py = vídeo do Veo → folha de sprites na paleta)
 ```
@@ -114,8 +121,8 @@ segurar = rajada), `melee` (botão dir.), `restart` (R).
 ## Próximos passos
 0. Arte (em paralelo): concept no Gemini → vídeo curto no Veo → `video_para_sprites.py` →
    retoque à mão. Regras e prompts em `docs/arte.md` (estudar HLD/Katana Zero sim, copiar não).
-   Ideia de chefe 1: rápido e agressivo logo de cara (padrão inspirado no 1º chefe de HLD,
-   com visual nosso) — descrever em `docs/chefe-1.md`.
+   Personagens/arenas e prompts em `docs/conceitos.md`. Pendente: decidir o dourado (culto
+   ou ataque do player) e confirmar as regras da descida (morte, vida entre andares).
 1. Ajustar o game feel jogando (valores no Inspector do player: `sword_hit_stop`,
    `sword_shake`, `bullet_shake`); som de golpe (jsfxr) quando tiver.
 2. **Inimigo que reage:** persegue o player e bate (usa `ataque_inimigo`); player ganha
