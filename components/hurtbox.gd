@@ -17,6 +17,17 @@ func _on_area_entered(area: Area2D) -> void:
 		return
 	hitbox.hit.emit(self)
 	hurt.emit(hitbox)
+	_play_impact(hitbox)
+
+
+## Todo acerto tem impacto; a força vem da hitbox (espada pesa mais que bala).
+func _play_impact(hitbox: Hitbox) -> void:
+	GameFeel.hit_stop(hitbox.hit_stop)
+	GameFeel.shake(hitbox.shake)
+	# Faísca na borda do alvo, do lado de onde veio o golpe.
+	var from_hit := (hitbox.global_position - global_position).normalized()
+	HitSpark.spawn(get_tree().current_scene if get_tree().current_scene else get_parent(),
+			global_position + from_hit * 8.0, -from_hit, hitbox.spark_color)
 
 
 func set_active(active: bool) -> void:

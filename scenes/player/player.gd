@@ -20,11 +20,16 @@ const BULLET_SCENE := preload("res://scenes/bullet/bullet.tscn")
 @export var sword_active_time := 0.12
 ## Abertura do arco do golpe, em graus.
 @export var sword_arc := 120.0
+## Congelada no acerto (hit-stop), em segundos.
+@export var sword_hit_stop := 0.07
+## Tremida de tela no acerto, de 0 a 1.
+@export var sword_shake := 0.35
 
 @export_group("Tiro")
 @export var bullet_damage := 1
 @export var bullet_speed := 360.0
 @export var shoot_cooldown := 0.2
+@export var bullet_shake := 0.12
 
 var _dash_time_left := 0.0
 var _dash_cooldown_left := 0.0
@@ -40,12 +45,16 @@ var _shoot_cooldown_left := 0.0
 @onready var _shoulder: Node2D = $Shoulder
 @onready var _blade: Node2D = $Shoulder/Blade
 @onready var _blade_hitbox: Hitbox = $Shoulder/Blade/Hitbox
+@onready var _trail: Node2D = $Shoulder/SlashTrail
 
 
 func _ready() -> void:
 	_blade.visible = false
 	_blade_hitbox.damage = sword_damage
 	_blade_hitbox.knockback = sword_knockback
+	_blade_hitbox.hit_stop = sword_hit_stop
+	_blade_hitbox.shake = sword_shake
+	_trail.visible = false
 	_blade_hitbox.set_active(false)
 
 
@@ -127,16 +136,24 @@ func swing(target: Vector2) -> void:
 	_blade.rotation = -half_arc
 	_blade.visible = true
 	_blade_hitbox.set_active(true)
+	_trail.start(-half_arc)
 
 	var tween := create_tween()
-	tween.tween_property(_blade, "rotation", half_arc, sword_active_time) \
+	tween.tween_method(_set_blade_angle, -half_arc, half_arc, sword_active_time) \
 		.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tween.tween_callback(_end_swing)
+
+
+## Chamado a cada frame do golpe: gira a lâmina e estica o rastro atrás dela.
+func _set_blade_angle(angle: float) -> void:
+	_blade.rotation = angle
+	_trail.to_angle = angle
 
 
 func _end_swing() -> void:
 	_blade.visible = false
 	_blade_hitbox.set_active(false)
+	_trail.fade()
 	_swinging = false
 
 
@@ -155,6 +172,7 @@ func shoot(target: Vector2) -> void:
 	bullet.direction = direction
 	bullet.speed = bullet_speed
 	bullet.damage = bullet_damage
+	bullet.shake = bullet_shake
 	# A bala vai pro mundo (irmã do player), senão andaria junto com ele.
 	get_parent().add_child(bullet)
 	bullet.global_position = _shoulder.global_position + direction * 14.0

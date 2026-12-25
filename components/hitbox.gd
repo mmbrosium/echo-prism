@@ -11,6 +11,14 @@ signal hit(hurtbox: Hurtbox)
 ## Força do empurrão aplicado no alvo, em pixels/s.
 @export var knockback := 120.0
 
+@export_group("Impacto")
+## Quanto tempo o jogo congela quando este golpe acerta (0 = nada).
+@export var hit_stop := 0.0
+## Tremida de tela no acerto, de 0 a 1.
+@export var shake := 0.0
+## Cor da faísca de acerto.
+@export var spark_color := Color("#f2d95a")
+
 
 ## Liga/desliga o golpe. Usa set_deferred porque mexer em física
 ## no meio de um callback de física dá erro na Godot.

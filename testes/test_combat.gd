@@ -36,11 +36,27 @@ func _run() -> void:
 	await create_timer(1.0).timeout
 	_check(dummy1.global_position.distance_to(Vector2(-140, -60)) < 0.5, "boneco volta pro lugar")
 
-	# 2) Espada acerta uma vez por golpe
+	_check(Engine.time_scale == 1.0, "bala não congela o jogo")
+
+	# 2) Espada acerta uma vez por golpe, com hit-stop, tremida e rastro
 	player.global_position = dummy2.global_position + Vector2(-24, 0)
 	await _frames(2)
+	var camera: Camera2D = player.get_node("Camera2D")
+	camera._trauma = 0.0
 	player.swing(dummy2.global_position)
-	await _frames(20)
+	var froze := false
+	var trail_seen := false
+	var shook := false
+	for i in 20:
+		await _frames(1)
+		froze = froze or Engine.time_scale < 1.0
+		shook = shook or camera._trauma > 0.0
+		trail_seen = trail_seen or player.get_node("Shoulder/SlashTrail").visible
+	_check(froze, "espada congela o jogo (hit-stop)")
+	_check(shook, "espada treme a câmera")
+	_check(trail_seen, "rastro aparece no golpe")
+	await create_timer(0.3, true, false, true).timeout
+	_check(Engine.time_scale == 1.0, "hit-stop termina e o jogo volta ao normal")
 	_check(_hp(dummy2) == 20 - player.sword_damage, "espada tira vida (%d)" % _hp(dummy2))
 	await _frames(20)
 	player.swing(dummy2.global_position)
@@ -57,7 +73,7 @@ func _run() -> void:
 	_check(_count_bullets(world) == 0, "bala some na parede")
 
 	# 4) Morre e renasce
-	var health: Health = dummy3.get_node("Health")
+	var health = dummy3.get_node("Health")
 	health.take_damage(999)
 	await _frames(2)
 	_check(not dummy3.visible, "boneco some ao morrer")
@@ -84,13 +100,13 @@ func _frames(n: int) -> void:
 
 
 func _hp(dummy: Node) -> int:
-	return (dummy.get_node("Health") as Health).current
+	return dummy.get_node("Health").current
 
 
 func _count_bullets(world: Node) -> int:
 	var n := 0
 	for child in world.get_children():
-		if child is Hitbox:
+		if child.has_signal("hit") and child is Area2D:
 			n += 1
 	return n
 

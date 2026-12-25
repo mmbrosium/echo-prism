@@ -11,6 +11,10 @@ run/main_scene="res://scenes/world/world.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[autoload]
+
+GameFeel="*res://effects/game_feel.gd"
+
 [display]
 
 window/size/viewport_width=640

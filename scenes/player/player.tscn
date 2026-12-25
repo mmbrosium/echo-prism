@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://components/hitbox.gd" id="2_hitbox"]
+[ext_resource type="Script" path="res://effects/slash_trail.gd" id="3_trail"]
+[ext_resource type="Script" path="res://effects/shake_camera.gd" id="4_camera"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 8.0
@@ -28,6 +30,10 @@ shape = SubResource("CircleShape2D_body")
 color = Color(0.36, 0.91, 0.9, 0.7)
 polygon = PackedVector2Array(15, -3, 20, 0, 15, 3)
 
+[node name="SlashTrail" type="Node2D" parent="Shoulder"]
+visible = false
+script = ExtResource("3_trail")
+
 [node name="Blade" type="Node2D" parent="Shoulder"]
 visible = false
 
@@ -47,5 +53,6 @@ position = Vector2(22, 0)
 shape = SubResource("RectangleShape2D_blade")
 
 [node name="Camera2D" type="Camera2D" parent="."]
+script = ExtResource("4_camera")
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0

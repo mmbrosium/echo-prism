@@ -40,6 +40,10 @@ components/            peças reutilizáveis de combate
   hitbox.gd            Hitbox (Area2D): QUEM BATE — damage, knockback, signal hit
   hurtbox.gd           Hurtbox (Area2D): QUEM APANHA — detecta Hitbox, signal hurt
 effects/
+  game_feel.gd         AUTOLOAD "GameFeel": hit_stop(seg), shake(0..1), signal shake_requested
+  shake_camera.gd      Camera2D do player: trauma² + ruído; escuta GameFeel.shake_requested
+  slash_trail.gd       rastro (smear) em meia-lua do golpe, mistura ADD (neon)
+  hit_spark.gd         HitSpark.spawn(parent, pos, dir, cor): faísca de acerto
   damage_number.gd     DamageNumber.spawn(parent, pos, valor): número que sobe e some
 scenes/
   world/world.tscn     CENA PRINCIPAL: arena + inimigos + player + HUD (R recomeça)
@@ -63,6 +67,12 @@ ferramentas/           scripts Python fora do jogo (paleta.py = paleta oficial;
 Ninguém precisa conhecer ninguém: a bala não sabe o que é um inimigo, o inimigo não sabe o
 que é uma bala. Pra um inimigo novo: Hurtbox + Health + conectar os signals.
 
+**Impacto:** a Hitbox também diz o peso do golpe (`hit_stop`, `shake`, `spark_color`) e a
+Hurtbox, ao ser acertada, chama `GameFeel.hit_stop()` / `GameFeel.shake()` e solta a faísca.
+Espada: 0,07 s de congelada + tremida 0,35. Bala: sem congelada (rajada travaria o jogo),
+tremida 0,12. O hit-stop baixa o `Engine.time_scale` pra 0,05 e o GameFeel confere o relógio
+real a cada frame pra voltar ao normal (não use timer comum: ele também fica lento).
+
 A espada só fica "ligada" durante o golpe (`Hitbox.set_active`, que usa `set_deferred` —
 mexer em física dentro de callback de física dá erro).
 
@@ -81,12 +91,13 @@ Hurtbox do inimigo: camada 0, máscara 8.
 `move_left/right/up/down` (WASD + setas), `dash` (Shift ou Espaço), `shoot` (botão esq.,
 segurar = rajada), `melee` (botão dir.), `restart` (R).
 
-## Estado atual (v0.1.0)
+## Estado atual (v0.2.0)
 - Base: movimento 8 direções, dash com cooldown e rastro, mira no mouse, espada em arco
   (3 de dano, empurrão forte), tiro (1 de dano, cadência 0,2 s).
 - **Dano de verdade** via componentes + signals. Arena com 3 sacos de pancada (20 de vida),
   barra de vida, flash branco, knockback, número de dano, morte e renascimento em 2 s.
-- Teste automático cobre: bala acerta/empurra/some, espada acerta uma vez por golpe,
+- **Game feel:** rastro do golpe, hit-stop, tremida de tela e faísca de acerto (v0.2.0).
+- Teste automático cobre: hit-stop/tremida/rastro da espada, bala sem hit-stop, bala acerta/empurra/some, espada acerta uma vez por golpe,
   bala some na parede, morte/renascimento, dash.
 
 ## Como rodar / testar
@@ -95,6 +106,8 @@ segurar = rajada), `melee` (botão dir.), `restart` (R).
   (na primeira vez, rode antes `godot --headless --path . --import`).
   Na sessão do Claude o Godot fica no scratchpad; se não tiver, baixar
   `Godot_v4.7.2-stable_linux.x86_64.zip` dos releases do GitHub (godotengine/godot).
+  **No script de teste, não use tipos `class_name` (Health, Hitbox...)**: com `-s` o teste é
+  compilado antes do autoload GameFeel existir e tudo quebra. Use `get_node(...)` sem tipo.
 - Print do jogo na nuvem: `xvfb-run -a godot --path . --rendering-driver opengl3 -s <script>`
   salvando `root.get_texture().get_image()`.
 
@@ -103,7 +116,8 @@ segurar = rajada), `melee` (botão dir.), `restart` (R).
    retoque à mão. Regras e prompts em `docs/arte.md` (estudar HLD/Katana Zero sim, copiar não).
    Ideia de chefe 1: rápido e agressivo logo de cara (padrão inspirado no 1º chefe de HLD,
    com visual nosso) — descrever em `docs/chefe-1.md`.
-1. **Game feel** do golpe: hit-stop (congelar ~50 ms ao acertar), tremida de câmera, partícula.
+1. Ajustar o game feel jogando (valores no Inspector do player: `sword_hit_stop`,
+   `sword_shake`, `bullet_shake`); som de golpe (jsfxr) quando tiver.
 2. **Inimigo que reage:** persegue o player e bate (usa `ataque_inimigo`); player ganha
    Health + Hurtbox + invencibilidade curta (i-frames) e no dash.
 3. HUD do player (vida, dash pronto) e tela de morte/recomeço.
